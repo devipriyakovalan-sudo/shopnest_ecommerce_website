@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopNest – E-Commerce</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FBF8F3;--ink:#1A1208;--warm:#8B4513;--gold:#C9933A;
+  --sage:#5C7A5C;--coral:#E8644A;--mist:#F0EDE8;--border:#E8E0D5;
+  --card:#FFFFFF;--shadow:0 2px 20px rgba(26,18,8,.08);
+  --font-head:'DM Serif Display',Georgia,serif;
+  --font-body:'DM Sans',sans-serif;
+}
+body{font-family:var(--font-body);background:var(--cream);color:var(--ink);min-height:100vh}
+
+/* ── NAVBAR ── */
+.nav{position:sticky;top:0;z-index:100;background:var(--ink);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.nav-logo{font-family:var(--font-head);font-size:26px;color:var(--gold);letter-spacing:.5px;cursor:pointer}
+.nav-links{display:flex;gap:28px}
+.nav-link{color:#D4C9B8;font-size:14px;font-weight:500;cursor:pointer;transition:color .2s;letter-spacing:.3px}
+.nav-link:hover,.nav-link.active{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:20px}
+.cart-btn{position:relative;background:var(--gold);border:none;border-radius:8px;padding:8px 18px;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s}
+.cart-btn:hover{background:#E0A840;transform:translateY(-1px)}
+.cart-badge{position:absolute;top:-7px;right:-7px;background:var(--coral);color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.search-box{display:flex;align-items:center;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 14px;gap:8px}
+.search-box input{background:none;border:none;outline:none;color:#fff;font-size:13px;width:160px}
+.search-box input::placeholder{color:#999}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,var(--ink) 0%,#2C1F0E 60%,#3D2B14 100%);padding:80px 48px;display:flex;align-items:center;justify-content:space-between;gap:40px;overflow:hidden;position:relative}
+.hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(201,147,58,.15) 0%,transparent 70%)}
+.hero-text{max-width:520px;z-index:1}
+.hero-badge{display:inline-block;background:rgba(201,147,58,.2);border:1px solid rgba(201,147,58,.4);color:var(--gold);font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:20px}
+.hero h1{font-family:var(--font-head);font-size:56px;line-height:1.1;color:#fff;margin-bottom:18px}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{color:#C4B99E;font-size:17px;line-height:1.7;margin-bottom:32px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary{background:var(--gold);color:var(--ink);border:none;padding:14px 32px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;transition:all .2s}
+.btn-primary:hover{background:#E0A840;transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,147,58,.4)}
+.btn-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:14px 28px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer;transition:all .2s}
+.btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.hero-stats{display:flex;gap:40px;margin-top:40px;padding-top:32px;border-top:1px solid rgba(255,255,255,.1)}
+.hero-stat-n{font-family:var(--font-head);font-size:32px;color:var(--gold)}
+.hero-stat-l{font-size:13px;color:#999;margin-top:2px}
+
+/* ── SECTION ── */
+.section{padding:64px 48px}
+.section-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:36px}
+.section-label{font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.section-title{font-family:var(--font-head);font-size:36px;color:var(--ink);line-height:1.2}
+.see-all{font-size:14px;font-weight:600;color:var(--warm);cursor:pointer;border-bottom:1.5px solid var(--warm);padding-bottom:1px;transition:color .2s}
+.see-all:hover{color:var(--coral)}
+
+/* ── CATEGORY PILLS ── */
+.cat-pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.cat-pill{padding:8px 20px;border-radius:24px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;color:var(--ink)}
+.cat-pill:hover,.cat-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ── PRODUCT GRID ── */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
+.product-card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--border);transition:all .25s;cursor:pointer;position:relative}
+.product-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(26,18,8,.12)}
+.product-img{width:100%;height:200px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:56px;background:linear-gradient(135deg,var(--mist) 0%,var(--cream) 100%)}
+.product-badge{position:absolute;top:12px;left:12px;background:var(--coral);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.5px}
+.product-badge.new{background:var(--sage)}
+.wishlist-btn{position:absolute;top:12px;right:12px;background:#fff;border:none;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.1);transition:all .2s}
+.wishlist-btn:hover{transform:scale(1.15)}
+.product-info{padding:16px}
+.product-cat{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.product-name{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;line-height:1.3}
+.product-rating{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.stars{color:var(--gold);font-size:12px}
+.rating-count{font-size:11px;color:#999}
+.product-footer{display:flex;align-items:center;justify-content:space-between}
+.product-price{font-family:var(--font-head);font-size:22px;color:var(--ink)}
+.product-price .old{font-size:14px;color:#bbb;text-decoration:line-through;font-family:var(--font-body);margin-left:6px}
+.add-cart-btn{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.add-cart-btn:hover{background:var(--gold);color:var(--ink)}
+
+/* ── BANNER ── */
+.promo-banner{margin:0 48px;border-radius:20px;background:linear-gradient(135deg,#5C7A5C 0%,#3D5C3D 100%);padding:48px 64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.promo-tag{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:10px}
+.promo-title{font-family:var(--font-head);font-size:40px;color:#fff;line-height:1.15;margin-bottom:16px}
+.promo-title em{color:#B8E0B8;font-style:italic}
+.promo-sub{color:rgba(255,255,255,.75);font-size:15px;max-width:360px;line-height:1.6}
+.promo-right{text-align:center;flex-shrink:0}
+.promo-discount{font-family:var(--font-head);font-size:80px;color:#B8E0B8;line-height:1}
+.promo-discount span{font-size:36px;vertical-align:top;margin-top:10px;display:inline-block}
+
+/* ── CART DRAWER ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.open{opacity:1;pointer-events:all}
+.cart-drawer{position:fixed;right:0;top:0;bottom:0;width:400px;background:#fff;z-index:201;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.15)}
+.cart-drawer.open{transform:translateX(0)}
+.cart-head{padding:24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.cart-head h2{font-family:var(--font-head);font-size:24px}
+.close-btn{background:none;border:none;font-size:22px;cursor:pointer;color:#999;transition:color .2s}
+.close-btn:hover{color:var(--ink)}
+.cart-items{flex:1;overflow-y:auto;padding:20px}
+.cart-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.cart-item-img{width:64px;height:64px;border-radius:10px;background:var(--mist);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:14px;font-weight:600;margin-bottom:4px}
+.cart-item-price{font-size:15px;font-weight:700;color:var(--warm)}
+.qty-control{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty-btn{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.qty-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qty-val{font-size:14px;font-weight:600;min-width:20px;text-align:center}
+.remove-btn{background:none;border:none;color:#ccc;cursor:pointer;font-size:18px;transition:color .2s;align-self:flex-start}
+.remove-btn:hover{color:var(--coral)}
+.cart-empty{text-align:center;padding:60px 20px;color:#bbb}
+.cart-empty-icon{font-size:56px;margin-bottom:16px}
+.cart-empty p{font-size:16px}
+.cart-foot{padding:20px 24px;border-top:1px solid var(--border);background:var(--cream)}
+.cart-total-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:15px}
+.cart-total-row.grand{font-weight:700;font-size:18px;padding-top:10px;border-top:1.5px solid var(--border);margin-top:10px}
+.checkout-btn{width:100%;background:var(--ink);color:#fff;border:none;border-radius:12px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;transition:all .2s}
+.checkout-btn:hover{background:var(--gold);color:var(--ink)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:#fff;padding:12px 24px;border-radius:40px;font-size:14px;font-weight:500;z-index:999;transition:transform .35s cubic-bezier(.4,0,.2,1);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── FOOTER ── */
+.footer{background:var(--ink);color:#C4B99E;padding:48px;margin-top:80px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+.footer-brand .nav-logo{display:block;margin-bottom:14px}
+.footer-desc{font-size:13px;line-height:1.7;color:#999;max-width:240px}
+.footer-title{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fff;margin-bottom:16px}
+.footer-link{display:block;font-size:13px;color:#999;margin-bottom:8px;cursor:pointer;transition:color .2s}
+.footer-link:hover{color:var(--gold)}
+.footer-bottom{background:#111;color:#666;text-align:center;padding:16px;font-size:12px}
+
+@media(max-width:768px){
+  .hero{flex-direction:column;padding:48px 24px}
+  .hero h1{font-size:38px}
+  .section{padding:40px 20px}
+  .promo-banner{flex-direction:column;margin:0 20px;padding:32px}
+  .footer{grid-template-columns:1fr 1fr;gap:24px;padding:32px 24px}
+  .cart-drawer{width:100%}
+  .hero-stats{gap:24px}
+  .search-box{display:none}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ─── PRODUCT DATA ────────────────────────────────────────────────────────────
+const PRODUCTS = [
+  {id:1,name:"Wireless Noise-Cancelling Headphones",cat:"Electronics",price:2999,oldPrice:5999,rating:4.8,reviews:1240,emoji:"🎧",badge:"SALE",isNew:false,desc:"Premium sound with 30-hour battery life."},
+  {id:2,name:"Minimalist Leather Watch",cat:"Fashion",price:4499,oldPrice:7999,rating:4.6,reviews:830,emoji:"⌚",badge:"SALE",isNew:false,desc:"Genuine leather strap, sapphire crystal."},
+  {id:3,name:"Smart Fitness Tracker",cat:"Electronics",price:1799,oldPrice:null,rating:4.5,reviews:612,emoji:"⌚",badge:null,isNew:true,desc:"24/7 health monitoring with sleep tracking."},
+  {id:4,name:"Organic Cotton Hoodie",cat:"Fashion",price:1299,oldPrice:1999,rating:4.7,reviews:445,emoji:"👕",badge:"SALE",isNew:false,desc:"Sustainably sourced, ultra-soft fabric."},
+  {id:5,name:"Portable Espresso Maker",cat:"Kitchen",price:2199,oldPrice:null,rating:4.4,reviews:320,emoji:"☕",badge:null,isNew:true,desc:"Barista-quality coffee anywhere, anytime."},
+  {id:6,name:"Wireless Charging Pad",cat:"Electronics",price:899,oldPrice:1499,rating:4.3,reviews:980,emoji:"🔋",badge:"SALE",isNew:false,desc:"15W fast charging, compatible with all Qi devices."},
+  {id:7,name:"Ceramic Cookware Set",cat:"Kitchen",price:5499,oldPrice:8999,rating:4.9,reviews:215,emoji:"🍳",badge:"SALE",isNew:false,desc:"Non-toxic, even heat distribution, 6-piece set."},
+  {id:8,name:"Bamboo Yoga Mat",cat:"Sports",price:1499,oldPrice:null,rating:4.6,reviews:670,emoji:"🧘",badge:null,isNew:true,desc:"Eco-friendly, non-slip, extra thick 6mm."},
+  {id:9,name:"Bluetooth Speaker",cat:"Electronics",price:2299,oldPrice:3499,rating:4.5,reviews:1100,emoji:"🔊",badge:"SALE",isNew:false,desc:"360° sound, waterproof IPX7, 20hr battery."},
+  {id:10,name:"Running Shoes Pro",cat:"Sports",price:3799,oldPrice:5500,rating:4.7,reviews:890,emoji:"👟",badge:"SALE",isNew:false,desc:"Responsive cushioning, breathable mesh upper."},
+  {id:11,name:"Air Purifier Compact",cat:"Kitchen",price:4299,oldPrice:null,rating:4.8,reviews:430,emoji:"💨",badge:null,isNew:true,desc:"HEPA filter, covers 400 sq ft, whisper-quiet."},
+  {id:12,name:"Leather Crossbody Bag",cat:"Fashion",price:2699,oldPrice:3999,rating:4.6,reviews:560,emoji:"👜",badge:"SALE",isNew:false,desc:"Full-grain leather, multiple compartments."},
+];
+
+const CATS = ["All","Electronics","Fashion","Kitchen","Sports"];
+
+// ─── STAR RATING ─────────────────────────────────────────────────────────────
+const Stars = ({rating}) => {
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5;
+  return <span className="stars">
+    {"★".repeat(full)}{half?"½":""} <span style={{color:"#999",fontSize:"11px"}}>{rating}</span>
+  </span>;
+};
+
+// ─── PRODUCT CARD ─────────────────────────────────────────────────────────────
+const ProductCard = ({product, onAddCart, wishlist, onToggleWish}) => {
+  const wished = wishlist.includes(product.id);
+  return (
+    <div className="product-card">
+      {product.badge && <div className={`product-badge${product.isNew?" new":""}`}>{product.isNew?"NEW":product.badge}</div>}
+      <button className="wishlist-btn" onClick={()=>onToggleWish(product.id)}>
+        {wished ? "❤️" : "🤍"}
+      </button>
+      <div className="product-img">{product.emoji}</div>
+      <div className="product-info">
+        <div className="product-cat">{product.cat}</div>
+        <div className="product-name">{product.name}</div>
+        <div className="product-rating">
+          <Stars rating={product.rating}/>
+          <span className="rating-count">({product.reviews.toLocaleString()})</span>
+        </div>
+        <div className="product-footer">
+          <div className="product-price">
+            ₹{product.price.toLocaleString()}
+            {product.oldPrice && <span className="old">₹{product.oldPrice.toLocaleString()}</span>}
+          </div>
+          <button className="add-cart-btn" onClick={()=>onAddCart(product)}>+ Cart</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── CART DRAWER ──────────────────────────────────────────────────────────────
+const CartDrawer = ({open, onClose, cart, onQty, onRemove}) => {
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const shipping = cart.length>0 ? (subtotal>999?0:99) : 0;
+  const total = subtotal + shipping;
+  return (
+    <>
+      <div className={`overlay${open?" open":""}`} onClick={onClose}/>
+      <div className={`cart-drawer${open?" open":""}`}>
+        <div className="cart-head">
+          <h2>Your Cart 🛍</h2>
+          <button className="close-btn" onClick={onClose}>✕</button>
+        </div>
+        <div className="cart-items">
+          {cart.length===0
+            ? <div className="cart-empty"><div className="cart-empty-icon">🛒</div><p>Your cart is empty.<br/>Add some amazing products!</p></div>
+            : cart.map(item=>(
+              <div className="cart-item" key={item.id}>
+                <div className="cart-item-img">{item.emoji}</div>
+                <div className="cart-item-info">
+                  <div className="cart-item-name">{item.name}</div>
+                  <div className="cart-item-price">₹{(item.price*item.qty).toLocaleString()}</div>
+                  <div className="qty-control">
+                    <button className="qty-btn" onClick={()=>onQty(item.id,-1)}>−</button>
+                    <span className="qty-val">{item.qty}</span>
+                    <button className="qty-btn" onClick={()=>onQty(item.id,1)}>+</button>
+                  </div>
+                </div>
+                <button className="remove-btn" onClick={()=>onRemove(item.id)}>✕</button>
+              </div>
+            ))
+          }
+        </div>
+        {cart.length>0 && (
+          <div className="cart-foot">
+            <div className="cart-total-row"><span>Subtotal</span><span>₹{subtotal.toLocaleString()}</span></div>
+            <div className="cart-total-row"><span>Shipping</span><span>{shipping===0?"FREE 🎉":"₹"+shipping}</span></div>
+            {subtotal<999 && subtotal>0 && <div style={{fontSize:"12px",color:"#888",marginTop:"4px"}}>Add ₹{(999-subtotal).toLocaleString()} more for free shipping</div>}
+            <div className="cart-total-row grand"><span>Total</span><span>₹{total.toLocaleString()}</span></div>
+            <button className="checkout-btn" onClick={()=>alert("🎉 Order placed successfully!\nThank you for shopping at ShopNest!")}>
+              Checkout →
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+};
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+const Toast = ({message, show}) => (
+  <div className={`toast${show?" show":""}`}>✓ {message}</div>
+);
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+function App() {
+  const [activeCat, setActiveCat] = useState("All");
+  const [cart, setCart] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [toast, setToast] = useState({show:false,msg:""});
+  const [page, setPage] = useState("home"); // home | shop | about
+  const toastTimer = useRef(null);
+
+  const showToast = (msg) => {
+    setToast({show:true,msg});
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(()=>setToast({show:false,msg:""}),2500);
+  };
+
+  const addCart = (product) => {
+    setCart(prev=>{
+      const ex = prev.find(i=>i.id===product.id);
+      if(ex) return prev.map(i=>i.id===product.id?{...i,qty:i.qty+1}:i);
+      return [...prev,{...product,qty:1}];
+    });
+    showToast(`${product.name.slice(0,28)}… added!`);
+  };
+
+  const changeQty = (id,delta) => {
+    setCart(prev=>prev.map(i=>i.id===id?{...i,qty:Math.max(1,i.qty+delta)}:i));
+  };
+
+  const removeItem = (id) => setCart(prev=>prev.filter(i=>i.id!==id));
+
+  const toggleWish = (id) => {
+    setWishlist(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
+    showToast(wishlist.includes(id)?"Removed from wishlist":"Added to wishlist ❤️");
+  };
+
+  const cartCount = cart.reduce((s,i)=>s+i.qty,0);
+
+  const filtered = PRODUCTS.filter(p=>{
+    const catMatch = activeCat==="All" || p.cat===activeCat;
+    const searchMatch = p.name.toLowerCase().includes(search.toLowerCase()) || p.cat.toLowerCase().includes(search.toLowerCase());
+    return catMatch && searchMatch;
+  });
+
+  return (
+    <div>
+      {/* NAVBAR */}
+      <nav className="nav">
+        <div className="nav-logo" onClick={()=>setPage("home")}>ShopNest</div>
+        <div className="nav-links">
+          {["home","shop","about"].map(p=>(
+            <span key={p} className={`nav-link${page===p?" active":""}`}
+              onClick={()=>setPage(p)}>{p.charAt(0).toUpperCase()+p.slice(1)}</span>
+          ))}
+        </div>
+        <div className="nav-right">
+          <div className="search-box">
+            <span>🔍</span>
+            <input placeholder="Search products…" value={search}
+              onChange={e=>{setSearch(e.target.value);setPage("shop")}}/>
+          </div>
+          <button className="cart-btn" onClick={()=>setCartOpen(true)}>
+            🛒 Cart
+            {cartCount>0 && <span className="cart-badge">{cartCount}</span>}
+          </button>
+        </div>
+      </nav>
+
+      {/* HOME PAGE */}
+      {page==="home" && <>
+        {/* HERO */}
+        <div className="hero">
+          <div className="hero-text">
+            <div className="hero-badge">🌟 New Season Arrivals</div>
+            <h1>Shop <em>Smarter,</em><br/>Live Better.</h1>
+            <p>Discover thousands of curated products — from cutting-edge electronics to everyday essentials. Quality you can trust, prices you'll love.</p>
+            <div className="hero-btns">
+              <button className="btn-primary" onClick={()=>setPage("shop")}>Shop Now →</button>
+              <button className="btn-outline" onClick={()=>setPage("shop")}>View Deals</button>
+            </div>
+            <div className="hero-stats">
+              <div><div className="hero-stat-n">50K+</div><div className="hero-stat-l">Products</div></div>
+              <div><div className="hero-stat-n">2M+</div><div className="hero-stat-l">Happy Customers</div></div>
+              <div><div className="hero-stat-n">4.9★</div><div className="hero-stat-l">Avg Rating</div></div>
+            </div>
+          </div>
+          <div style={{fontSize:"180px",userSelect:"none",opacity:.9}}>🛍️</div>
+        </div>
+
+        {/* PROMO BANNER */}
+        <div className="promo-banner" style={{marginTop:"64px"}}>
+          <div>
+            <div className="promo-tag">Limited Time Offer</div>
+            <div className="promo-title">Summer Sale is<br/><em>Finally Here!</em></div>
+            <div className="promo-sub">Up to 60% off on top brands. Free shipping on orders above ₹999. Shop the season's best deals today.</div>
+            <button className="btn-primary" style={{marginTop:"24px"}} onClick={()=>setPage("shop")}>Claim Deals →</button>
+          </div>
+          <div className="promo-right">
+            <div className="promo-discount"><span>UP TO</span><br/>60<span>%</span></div>
+            <div style={{color:"rgba(255,255,255,.7)",fontSize:"14px",marginTop:"8px"}}>OFF selected items</div>
+          </div>
+        </div>
+
+        {/* FEATURED PRODUCTS */}
+        <div className="section">
+          <div className="section-top">
+            <div>
+              <div className="section-label">Handpicked for you</div>
+              <div className="section-title">Featured Products</div>
+            </div>
+            <div className="see-all" onClick={()=>setPage("shop")}>View all products →</div>
+          </div>
+          <div className="product-grid">
+            {PRODUCTS.slice(0,8).map(p=>(
+              <ProductCard key={p.id} product={p} onAddCart={addCart} wishlist={wishlist} onToggleWish={toggleWish}/>
+            ))}
+          </div>
+        </div>
+      </>}
+
+      {/* SHOP PAGE */}
+      {page==="shop" && (
+        <div className="section">
+          <div className="section-top">
+            <div>
+              <div className="section-label">Browse our collection</div>
+              <div className="section-title">All Products</div>
+            </div>
+            <div style={{color:"#999",fontSize:"14px"}}>{filtered.length} products found</div>
+          </div>
+          <div className="cat-pills">
+            {CATS.map(c=>(
+              <button key={c} className={`cat-pill${activeCat===c?" active":""}`}
+                onClick={()=>setActiveCat(c)}>{c}</button>
+            ))}
+          </div>
+          {filtered.length===0
+            ? <div style={{textAlign:"center",padding:"80px",color:"#bbb"}}>
+                <div style={{fontSize:"48px",marginBottom:"16px"}}>🔍</div>
+                <p>No products found for "<strong>{search}</strong>"</p>
+              </div>
+            : <div className="product-grid">
+                {filtered.map(p=>(
+                  <ProductCard key={p.id} product={p} onAddCart={addCart} wishlist={wishlist} onToggleWish={toggleWish}/>
+                ))}
+              </div>
+          }
+        </div>
+      )}
+
+      {/* ABOUT PAGE */}
+      {page==="about" && (
+        <div className="section" style={{maxWidth:"800px",margin:"0 auto"}}>
+          <div className="section-label">Who we are</div>
+          <div className="section-title" style={{marginBottom:"24px"}}>About ShopNest</div>
+          <p style={{fontSize:"17px",lineHeight:"1.8",color:"#555",marginBottom:"20px"}}>
+            ShopNest is a modern e-commerce platform built to bring the best products directly to your door. Founded with a passion for quality and convenience, we curate thousands of products across Electronics, Fashion, Kitchen, and Sports categories.
+          </p>
+          <p style={{fontSize:"17px",lineHeight:"1.8",color:"#555",marginBottom:"40px"}}>
+            This project is a full-stack e-commerce clone built with <strong>React.js</strong> (frontend) and <strong>Java Spring Boot</strong> (backend), featuring a REST API, MySQL database, and a beautiful, responsive UI.
+          </p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"20px"}}>
+            {[["🛍️","50K+ Products","Curated across 20+ categories"],["⚡","Fast Delivery","Same-day delivery in 12 cities"],["🔒","Secure Payments","256-bit SSL encryption"]].map(([icon,title,desc])=>(
+              <div key={title} style={{background:"#fff",border:"1.5px solid var(--border)",borderRadius:"16px",padding:"24px",textAlign:"center"}}>
+                <div style={{fontSize:"36px",marginBottom:"10px"}}>{icon}</div>
+                <div style={{fontWeight:"700",marginBottom:"6px"}}>{title}</div>
+                <div style={{fontSize:"13px",color:"#999"}}>{desc}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{marginTop:"40px",background:"var(--mist)",borderRadius:"16px",padding:"32px"}}>
+            <div style={{fontWeight:"700",marginBottom:"16px",fontSize:"18px"}}>🛠 Tech Stack</div>
+            {[["Frontend","React.js · HTML5 · CSS3 · JavaScript · Bootstrap"],["Backend","Java · Spring Boot · REST API · Maven"],["Database","MySQL · Spring Data JPA · Hibernate"],["Tools","Git · GitHub · Postman · IntelliJ IDEA · VS Code"]].map(([k,v])=>(
+              <div key={k} style={{display:"flex",gap:"12px",marginBottom:"10px",fontSize:"14px"}}>
+                <strong style={{minWidth:"80px",color:"var(--navy)"}}>{k}</strong>
+                <span style={{color:"#555"}}>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* FOOTER */}
+      <footer className="footer">
+        <div className="footer-brand">
+          <span className="nav-logo">ShopNest</span>
+          <div className="footer-desc">Your one-stop destination for quality products at unbeatable prices. Trusted by 2 million+ customers.</div>
+        </div>
+        {[["Shop",["Electronics","Fashion","Kitchen","Sports","Sale"]],["Support",["FAQ","Shipping","Returns","Track Order"]],["Company",["About Us","Blog","Careers","Contact"]]].map(([title,links])=>(
+          <div key={title}>
+            <div className="footer-title">{title}</div>
+            {links.map(l=><span key={l} className="footer-link" onClick={()=>setPage("shop")}>{l}</span>)}
+          </div>
+        ))}
+      </footer>
+      <div className="footer-bottom">© 2026 ShopNest. Built with React.js + Spring Boot · Made with ❤️ by Devipriya Kovalan</div>
+
+      {/* CART DRAWER */}
+      <CartDrawer open={cartOpen} onClose={()=>setCartOpen(false)} cart={cart} onQty={changeQty} onRemove={removeItem}/>
+
+      {/* TOAST */}
+      <Toast message={toast.msg} show={toast.show}/>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById("root"));
+</script>
+</body>
+</html>
